@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>方形呼吸法 - 極簡柔和版 (Box Breathing - Minimal Gentle Edition)</title>
+    <!-- 引入 Tailwind CSS 進行快速排版 (Importing Tailwind CSS for quick layout) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Lucide Icons (Importing Lucide Icons) -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* 定義 Tailwind 顏色以便於使用 */
+        /* Custom Tailwind Colors */
+
+        .bg-custom-bg { background-color: #EFEFF1; }
+        .text-custom-main { color: #C9CBE0; }
+        .bg-custom-pink { background-color: #ECD4D4; }
+        .text-custom-pink { color: #ECD4D4; }
+        .from-custom-pink { --tw-gradient-from: #ECD4D4 var(--tw-gradient-from-position); }
+        .to-custom-mint { --tw-gradient-to: #CCDDBE2 var(--tw-gradient-to-position); }
+        .shadow-custom-pink { box-shadow: 0 10px 15px -3px rgba(236, 212, 212, 0.5), 0 4px 6px -4px rgba(236, 212, 212, 0.5); }
+        .shadow-custom-purple { box-shadow: 0 10px 15px -3px rgba(201, 203, 224, 0.4), 0 4px 6px -4px rgba(201, 203, 224, 0.4); }
+        .bg-custom-mint-halo { background-color: #CCDDBE2; }
+        .text-custom-dark { color: #5B617F; } /* 用一個較深的紫灰色來確保文字可讀性 (Using a darker purplish-gray for readability) */
+        .border-custom-purple { border-color: #C9CBE0; }
+
+        /* 自定義字體與動畫過渡 (Custom font and animation transitions) */
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&display=swap');
+        
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+        }
+
+        /* 呼吸圓球的過渡效果 (Transition effect for the breathing circle) */
+        .breath-circle {
+            transition: transform 4s linear;
+        }
+
+        /* 光點移動的過渡效果 (Transition effect for the moving dot) */
+        .dot {
+            transition: all 4s linear;
+        }
+        
+        /* 邊框高亮的動畫 (Border highlight animation) */
+        @keyframes highlightPulse {
+            0%, 100% { opacity: 0.8; }
+            50% { opacity: 1; }
+        }
+        .border-active {
+            /* 使用柔和的脈動動畫 (Using a gentle pulse animation) */
+            animation: highlightPulse 2s infinite; 
+        }
+    </style>
+</head>
+<body class="bg-custom-bg text-custom-dark h-screen w-screen overflow-hidden flex flex-col items-center justify-center relative select-none">
+
+    <!-- 背景裝飾：柔和光暈 (淡玫瑰粉與淡藍灰) (Background Decor: Soft Halo - Pink and Mint) -->
+    <div class="absolute top-[-10%] left-[-10%] w-[50vw] h-[50vw] bg-custom-pink/50 rounded-full blur-3xl -z-10 animate-pulse" style="animation-duration: 9s;"></div>
+    <div class="absolute bottom-[-10%] right-[-10%] w-[60vw] h-[60vw] bg-custom-mint-halo/40 rounded-full blur-3xl -z-10 animate-pulse" style="animation-duration: 13s;"></div>
+
+    <!-- 頂部標題與按鈕 (Top Title and Button) -->
+    <header class="absolute top-6 w-full max-w-md px-6 flex justify-between items-center z-30">
+        <!-- 保持原英文標題 (Keeping original English title) -->
+        <h1 class="text-xl font-medium tracking-widest text-custom-main">GENTLE BREATHE</h1>
+        <button id="infoBtn" class="p-2 rounded-full hover:bg-white/50 text-custom-main/80 hover:text-custom-dark transition-colors" title="資訊 / Info">
+            <i data-lucide="info" class="w-6 h-6"></i>
+        </button>
+    </header>
+
+    <!-- 資訊彈窗 (Modal) -->
+    <div id="infoModal" class="fixed inset-0 bg-custom-dark/20 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden opacity-0 transition-opacity duration-300">
+        <div id="modalContent" class="bg-white/95 p-8 rounded-2xl max-w-sm w-full shadow-2xl border border-white relative transform transition-transform duration-300 scale-95">
+            <button id="closeInfoBtn" class="absolute top-4 right-4 text-custom-main hover:text-custom-dark" title="關閉 / Close">
+                <i data-lucide="x" class="w-6 h-6"></i>
+            </button>
+            <h2 class="text-xl font-bold text-custom-dark mb-4">關於方形呼吸法 / About Box Breathing</h2>
+            <p class="text-custom-dark mb-4 text-sm leading-relaxed">
+                柔和的方形呼吸法，利用慢速節奏讓您感到平靜與平衡。 / The gentle Box Breathing technique uses a slow rhythm to promote calmness and balance.
+            </p>
+            <ul class="text-custom-dark space-y-3 text-sm mb-6">
+                <li class="flex items-center"><span class="w-2 h-2 bg-custom-pink rounded-full mr-2"></span><b>4秒 吸氣 / 4s Inhale</b>：輕輕吸入 / Gently draw breath in</li>
+                <li class="flex items-center"><span class="w-2 h-2 bg-custom-mint-halo rounded-full mr-2"></span><b>4秒 屏氣 / 4s Hold</b>：保持靜止 / Remain still</li>
+                <li class="flex items-center"><span class="w-2 h-2 bg-custom-pink rounded-full mr-2"></span><b>4秒 呼氣 / 4s Exhale</b>：緩緩吐出 / Slowly breathe out</li>
+                <li class="flex items-center"><span class="w-2 h-2 bg-custom-mint-halo rounded-full mr-2"></span><b>4秒 屏氣 / 4s Hold</b>：完全放鬆 / Completely relax</li>
+            </ul>
+            
+            <!-- 參考資料連結 (Reference Link) -->
+            <p class="text-xs text-custom-main mt-4 mb-6">
+                參考資料：<a href="https://support-plus.med.hku.hk/learn-to-relax.php?id=74058bbf-5c32-4dad-8577-9864dc029ef3&d=74058bbf-5c32-4dad-8577-9864dc029ef3&lang=TC" target="_blank" class="underline hover:text-custom-dark">方形呼吸法 Box breathing (Box Breathing)</a>
+            </p>
+
+            <button id="closeModalBtn" class="w-full py-3 bg-custom-pink hover:bg-opacity-80 rounded-xl text-custom-dark font-medium shadow-custom-pink transition-all">
+                開始練習 / Start Practice
+            </button>
+        </div>
+    </div>
+
+    <!-- 主視覺區域 (Main Visual Area) -->
+    <main class="relative flex flex-col items-center justify-center w-full">
+        
+        <!-- 方形呼吸視覺容器 (Box Breathing Visual Container) -->
+        <div class="relative w-72 h-72 md:w-80 md:h-80 mb-20">
+            
+            <!-- 靜態背景框 (Static background frame) -->
+            <div class="absolute inset-0 border-2 border-custom-purple/20 rounded-2xl"></div>
+            
+            <!-- 動態邊框高亮 (四邊) - 使用淡玫瑰粉 #ECD4D4 (Dynamic border highlight - Pink) -->
+            <div id="border-top" class="absolute top-0 left-0 h-1 bg-custom-pink w-full rounded-full opacity-0 transition-opacity duration-300"></div>
+            <div id="border-right" class="absolute top-0 right-0 w-1 bg-custom-pink h-full rounded-full opacity-0 transition-opacity duration-300"></div>
+            <div id="border-bottom" class="absolute bottom-0 left-0 h-1 bg-custom-pink w-full rounded-full opacity-0 transition-opacity duration-300"></div>
+            <div id="border-left" class="absolute top-0 left-0 w-1 bg-custom-pink h-full rounded-full opacity-0 transition-opacity duration-300"></div>
+
+            <!-- 移動的光點 - 使用淡玫瑰粉 #ECD4D4 (Moving Dot - Pink) -->
+            <div id="movingDot" class="dot absolute w-5 h-5 bg-custom-pink rounded-full shadow-[0_0_15px_rgba(236,212,212,0.8)] z-20 top-0 left-0 opacity-0 transform -translate-x-1/2 -translate-y-1/2"></div>
+
+            <!-- 中央呼吸圓球 (Central Breathing Circle) -->
+            <div class="absolute inset-0 flex items-center justify-center">
+                <!-- 光暈背景 (淡藍灰 #CCDDBE2) (Halo background - Mint) -->
+                <div id="breathHalo" class="breath-circle w-40 h-40 bg-custom-mint-halo/50 rounded-full absolute blur-2xl scale-100"></div>
+                <!-- 實體圓球 (使用漸層) (Solid Circle - Gradient) -->
+                <div id="breathCircle" class="breath-circle w-40 h-40 bg-gradient-to-br from-custom-pink to-custom-mint rounded-full shadow-xl shadow-custom-pink/50 flex items-center justify-center z-10 scale-100 border-4 border-white/40">
+                    <span id="timerDisplay" class="text-5xl font-bold text-custom-dark drop-shadow-sm">4</span>
+                </div>
+            </div>
+
+            <!-- 四周文字標籤 (淡紫 #C9CBE0) (Surrounding Labels - Purple) -->
+            <div id="label-top" class="absolute -top-10 w-full text-center text-sm font-medium tracking-widest text-custom-main/50 transition-colors duration-500">吸氣 / INHALE</div>
+            <div id="label-right" class="absolute top-0 -right-12 h-full flex items-center text-sm font-medium tracking-widest [writing-mode:vertical-rl] text-custom-main/50 transition-colors duration-500">屏氣 / HOLD</div>
+            <div id="label-bottom" class="absolute -bottom-10 w-full text-center text-sm font-medium tracking-widest text-custom-main/50 transition-colors duration-500">呼氣 / EXHALE</div>
+            <div id="label-left" class="absolute top-0 -left-12 h-full flex items-center text-sm font-medium tracking-widest [writing-mode:vertical-rl] rotate-180 text-custom-main/50 transition-colors duration-500">屏氣 / HOLD</div>
+        </div>
+
+        <!-- 狀態文字區域 (Status Text Area) -->
+        <div class="text-center h-24 mb-6 px-4">
+            <h2 id="phaseText" class="text-3xl font-light text-custom-dark mb-4 transition-all duration-300">準備開始 / Ready</h2>
+            <p id="instructionText" class="text-custom-main text-sm tracking-wide transition-all duration-300">想像柔和微風，點擊播放鍵開始 / Imagine a gentle breeze, click play to start</p>
+        </div>
+
+        <!-- 控制區 (Control Area) -->
+        <div class="flex gap-8 items-center">
+            <!-- 重置按鈕 (Reset Button) -->
+            <button id="resetBtn" class="p-4 rounded-full bg-white text-custom-dark/30 hover:text-custom-dark hover:shadow-lg hover:shadow-custom-purple transition-all border border-white" title="重置 / Reset">
+                <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
+            </button>
+
+            <!-- 播放/暫停按鈕 (Play/Pause Button) -->
+            <button id="playBtn" class="group relative p-6 rounded-full transition-all shadow-xl shadow-custom-pink hover:shadow-custom-purple hover:-translate-y-1 active:translate-y-0 from-custom-pink to-custom-mint bg-gradient-to-r text-custom-dark" title="播放 / 暫停 (Play / Pause)">
+                <div id="playIcon">
+                    <i data-lucide="play" class="w-8 h-8 ml-1 fill-current"></i>
+                </div>
+                <div id="pauseIcon" class="hidden">
+                    <i data-lucide="pause" class="w-8 h-8 fill-current"></i>
+                </div>
+            </button>
+
+            <!-- 次數統計 (Cycle Count) -->
+            <div class="flex flex-col items-center justify-center min-w-[50px]">
+                <span class="text-[10px] text-custom-dark/40 uppercase tracking-wider font-bold mb-1">次數 / CYCLES</span>
+                <span id="cycleCount" class="text-xl font-mono text-custom-dark font-bold">0</span>
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="absolute bottom-6 text-custom-main/50 text-xs">
+        柔和呼吸 • 保持平靜 / Gentle Breathe • Stay Calm
+    </footer>
+
+    <!-- 邏輯腳本 (Logic Script) -->
+    <script>
+        // 初始化 Lucide Icons (Initialize Lucide Icons)
+        lucide.createIcons();
+
+        // 狀態變數 (State Variables)
+        let isRunning = false;
+        let timerInterval = null;
+        let timeLeft = 4;
+        let currentPhase = 'idle'; 
+        let cycleCount = 0;
+
+        // DOM 元素 (DOM Elements)
+        const els = {
+            timerDisplay: document.getElementById('timerDisplay'),
+            phaseText: document.getElementById('phaseText'),
+            instructionText: document.getElementById('instructionText'),
+            playBtn: document.getElementById('playBtn'),
+            resetBtn: document.getElementById('resetBtn'),
+            playIcon: document.getElementById('playIcon'),
+            pauseIcon: document.getElementById('pauseIcon'),
+            cycleCount: document.getElementById('cycleCount'),
+            breathCircle: document.getElementById('breathCircle'),
+            breathHalo: document.getElementById('breathHalo'),
+            movingDot: document.getElementById('movingDot'),
+            borders: {
+                top: document.getElementById('border-top'),
+                right: document.getElementById('border-right'),
+                bottom: document.getElementById('border-bottom'),
+                left: document.getElementById('border-left'),
+            },
+            labels: {
+                top: document.getElementById('label-top'),
+                right: document.getElementById('label-right'),
+                bottom: document.getElementById('label-bottom'),
+                left: document.getElementById('label-left'),
+            }
+        };
+
+        // 階段設定 - 已加入英文對照 (Phase Settings - English translations added)
+        const phases = {
+            idle: { text: "準備開始 / Ready", instruction: "想像柔和微風，點擊播放鍵開始 / Imagine a gentle breeze, click play to start", duration: 4 },
+            inhale: { text: "吸氣 / Inhale", instruction: "透過鼻子緩慢吸氣 / Slowly breathe in through your nose", duration: 4 },
+            'hold-full': { text: "屏氣 / Hold Full", instruction: "保持氣息充盈 / Hold your breath, lungs full", duration: 4 },
+            exhale: { text: "呼氣 / Exhale", instruction: "透過嘴巴緩緩吐氣 / Gently breathe out through your mouth", duration: 4 },
+            'hold-empty': { text: "屏氣 / Hold Empty", instruction: "放鬆並保持空腹 / Relax and remain empty", duration: 4 },
+        };
+
+        // UI 更新函數 (UI Update Function)
+        function updateUI() {
+            // 文字更新 (Text Update)
+            els.timerDisplay.textContent = isRunning ? timeLeft : "4";
+            els.phaseText.textContent = phases[currentPhase].text;
+            els.instructionText.textContent = phases[currentPhase].instruction;
+            
+            // 按鈕狀態 (Button State)
+            if (isRunning) {
+                els.playIcon.classList.add('hidden');
+                els.pauseIcon.classList.remove('hidden');
+                // 暫停時移除漸層 (Remove gradient on pause)
+                els.playBtn.classList.remove('bg-gradient-to-r'); 
+                els.playBtn.classList.add('bg-custom-pink'); 
+            } else {
+                els.playIcon.classList.remove('hidden');
+                els.pauseIcon.classList.add('hidden');
+                // 播放時使用漸層 (Use gradient on play)
+                els.playBtn.classList.add('bg-gradient-to-r'); 
+                els.playBtn.classList.remove('bg-custom-pink');
+            }
+
+            // 圓球動畫 (Circle Animation)
+            if (currentPhase === 'inhale') {
+                els.breathCircle.style.transform = 'scale(1.5)';
+                els.breathHalo.style.transform = 'scale(1.6)';
+            } else if (currentPhase === 'exhale') {
+                els.breathCircle.style.transform = 'scale(1.0)';
+                els.breathHalo.style.transform = 'scale(1.0)';
+            } else if (currentPhase === 'idle') {
+                els.breathCircle.style.transform = 'scale(1.0)';
+                els.breathHalo.style.transform = 'scale(1.0)';
+            }
+        }
+
+        // 光點位置與邊框高亮更新 (Moving Dot Position and Border Highlight Update)
+        function updateVisuals() {
+            // 重置 (Reset)
+            Object.values(els.borders).forEach(el => el.classList.add('opacity-0'));
+            Object.values(els.borders).forEach(el => el.classList.remove('border-active'));
+            
+            // 重置標籤顏色為非活動色 (Reset label color to inactive)
+            Object.values(els.labels).forEach(el => {
+                // 活動色: text-custom-dark (Active color)
+                el.classList.remove('text-custom-dark', 'font-bold'); 
+                // 非活動色: text-custom-main/50 (Inactive color)
+                el.classList.add('text-custom-main/50'); 
+            });
+
+            if (!isRunning) {
+                els.movingDot.style.opacity = '0';
+                els.movingDot.style.top = '0';
+                els.movingDot.style.left = '0';
+                return;
+            }
+
+            els.movingDot.style.opacity = '1';
+            
+            // 設定光點 (Set Moving Dot)
+            switch(currentPhase) {
+                case 'inhale':
+                    els.movingDot.style.transition = 'all 4s linear';
+                    els.movingDot.style.top = '0';
+                    els.movingDot.style.left = '100%';
+                    
+                    els.borders.top.classList.remove('opacity-0');
+                    els.borders.top.classList.add('border-active');
+                    els.labels.top.classList.remove('text-custom-main/50');
+                    els.labels.top.classList.add('text-custom-dark', 'font-bold');
+                    break;
+
+                case 'hold-full':
+                    els.movingDot.style.top = '100%';
+                    els.movingDot.style.left = '100%';
+                    
+                    els.borders.right.classList.remove('opacity-0');
+                    els.borders.right.classList.add('border-active');
+                    els.labels.right.classList.remove('text-custom-main/50');
+                    els.labels.right.classList.add('text-custom-dark', 'font-bold');
+                    break;
+
+                case 'exhale':
+                    els.movingDot.style.top = '100%';
+                    els.movingDot.style.left = '0';
+                    
+                    els.borders.bottom.classList.remove('opacity-0');
+                    els.borders.bottom.classList.add('border-active');
+                    els.labels.bottom.classList.remove('text-custom-main/50');
+                    els.labels.bottom.classList.add('text-custom-dark', 'font-bold');
+                    break;
+
+                case 'hold-empty':
+                    els.movingDot.style.top = '0';
+                    els.movingDot.style.left = '0';
+                    
+                    els.borders.left.classList.remove('opacity-0');
+                    els.borders.left.classList.add('border-active');
+                    els.labels.left.classList.remove('text-custom-main/50');
+                    els.labels.left.classList.add('text-custom-dark', 'font-bold');
+                    break;
+            }
+        }
+
+        function tick() {
+            timeLeft--;
+            updateUI();
+
+            if (timeLeft <= 0) {
+                switch(currentPhase) {
+                    case 'idle': currentPhase = 'inhale'; break;
+                    case 'inhale': currentPhase = 'hold-full'; break;
+                    case 'hold-full': currentPhase = 'exhale'; break;
+                    case 'exhale': currentPhase = 'hold-empty'; break;
+                    case 'hold-empty': 
+                        currentPhase = 'inhale'; 
+                        cycleCount++;
+                        els.cycleCount.textContent = cycleCount;
+                        break;
+                }
+                
+                timeLeft = 4;
+                updateUI();
+                updateVisuals();
+            }
+        }
+
+        function togglePlay() {
+            if (isRunning) {
+                isRunning = false;
+                clearInterval(timerInterval);
+                updateUI();
+            } else {
+                if (currentPhase === 'idle') {
+                    currentPhase = 'inhale';
+                    timeLeft = 4;
+                    // 重置光點位置，準備開始吸氣 (Reset dot position, prepare for inhale)
+                    els.movingDot.style.transition = 'none';
+                    els.movingDot.style.top = '0';
+                    els.movingDot.style.left = '0';
+                    void els.movingDot.offsetWidth;
+                    els.movingDot.style.transition = 'all 4s linear';
+                    updateVisuals();
+                }
+                
+                isRunning = true;
+                updateUI();
+                timerInterval = setInterval(tick, 1000);
+            }
+        }
+
+        function reset() {
+            isRunning = false;
+            clearInterval(timerInterval);
+            currentPhase = 'idle';
+            timeLeft = 4;
+            cycleCount = 0;
+            els.cycleCount.textContent = 0;
+            els.movingDot.style.transition = 'none';
+            els.movingDot.style.top = '0';
+            els.movingDot.style.left = '0';
+            updateUI();
+            updateVisuals();
+        }
+
+        // Modal 邏輯 (Modal Logic)
+        const infoBtn = document.getElementById('infoBtn');
+        const infoModal = document.getElementById('infoModal');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+        const closeInfoBtn = document.getElementById('closeInfoBtn');
+
+        function openModal() {
+            infoModal.classList.remove('hidden');
+            setTimeout(() => {
+                infoModal.classList.remove('opacity-0');
+                document.getElementById('modalContent').classList.remove('scale-95');
+                document.getElementById('modalContent').classList.add('scale-100');
+            }, 10);
+        }
+
+        function closeModal() {
+            infoModal.classList.add('opacity-0');
+            document.getElementById('modalContent').classList.add('scale-95');
+            document.getElementById('modalContent').classList.remove('scale-100');
+            setTimeout(() => {
+                infoModal.classList.add('hidden');
+            }, 300);
+        }
+
+        els.playBtn.addEventListener('click', togglePlay);
+        els.resetBtn.addEventListener('click', reset);
+        infoBtn.addEventListener('click', openModal);
+        closeModalBtn.addEventListener('click', () => {
+            closeModal();
+            // 如果未運行，則開始播放 (If not running, start playing)
+            if(!isRunning) togglePlay(); 
+        });
+        closeInfoBtn.addEventListener('click', closeModal);
+        infoModal.addEventListener('click', (e) => {
+            if (e.target === infoModal) closeModal();
+        });
+
+        // 初始化 (Initialization)
+        updateUI();
+        updateVisuals();
+    </script>
+</body>
+</html>
